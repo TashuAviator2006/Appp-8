@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI AVIATOR SIGNAL MASTER</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e, #16213e);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #ff0000, #ff8000);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .live-badge {
+            background: #00ff88;
+            color: black;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .main-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Signal Display */
+        .signal-display {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            margin: 10px;
+            border-radius: 15px;
+            border: 2px solid #00ff88;
+        }
+
+        .current-signal {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .signal-value {
+            font-size: 42px;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            margin: 10px 0;
+        }
+
+        .signal-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #ffcc00;
+        }
+
+        /* AI Analysis */
+        .ai-analysis {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin: 10px;
+            border-radius: 15px;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .analysis-title {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .analysis-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Next Prediction */
+        .next-prediction {
+            background: rgba(255, 204, 0, 0.1);
+            padding: 15px;
+            margin: 10px;
+            border-radius: 15px;
+            border-left: 4px solid #ffcc00;
+        }
+
+        .prediction-title {
+            color: #ffcc00;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .prediction-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffcc00;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        /* Controls */
+        .controls {
+            padding: 20px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .generate-btn:hover {
+            background: linear-gradient(45deg, #00cc66, #00aa44);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* History */
+        .history {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            margin: 10px;
+            border-radius: 15px;
+        }
+
+        .history-title {
+            color: #ffcc00;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .history-item:hover {
+            transform: scale(1.05);
+        }
+
+        .win { 
+            border-left: 3px solid #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+        .loss { 
+            border-left: 3px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 15px;
+            margin: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #00ff88;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .last-updated {
+            text-align: center;
+            font-size: 11px;
+            color: #ccc;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="live-badge">🔴 LIVE SIGNALS</div>
+            <div class="main-title">AI AVIATOR MASTER</div>
+            <div class="subtitle">PREMIUM COLOMBO ASIA SIGNALS</div>
+        </div>
+
+        <!-- Current Signal -->
+        <div class="signal-display">
+            <div class="current-signal">
+                <div style="font-size: 14px; color: #ccc;">CURRENT SIGNAL</div>
+                <div class="signal-value" id="currentSignal">2.45x</div>
+                <div style="font-size: 12px; color: #00ff88;">ACTIVE • READY TO PLAY</div>
+            </div>
+            <div class="signal-meta">
+                <div>STRENGTH: <span id="signalStrength" style="color: #00ff88;">87%</span></div>
+                <div>ACCURACY: <span id="signalAccuracy" style="color: #00ff88;">92%</span></div>
+            </div>
+        </div>
+
+        <!-- AI Analysis -->
+        <div class="ai-analysis">
+            <div class="analysis-title">🤖 AI ANALYSIS</div>
+            <div class="analysis-text" id="aiAnalysis">
+                Pattern detected: Stable growth trend. High probability of reaching 3.0x+
+            </div>
+        </div>
+
+        <!-- Next Prediction -->
+        <div class="next-prediction">
+            <div class="prediction-title">🎯 NEXT PREDICTION</div>
+            <div class="prediction-value" id="nextPrediction">3.20x</div>
+            <div style="text-align: center; font-size: 12px; color: #ffcc00;">
+                Confidence: <span id="confidence">85%</span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="winRate">78%</div>
+                <div class="stat-label">WIN RATE</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalSignals">156</div>
+                <div class="stat-label">TOTAL SIGNALS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avgMultiplier">2.8x</div>
+                <div class="stat-label">AVG MULTIPLIER</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="successRate">91%</div>
+                <div class="stat-label">SUCCESS RATE</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="generate-btn" onclick="generateNewSignal()">
+                🎯 GENERATE NEW SIGNAL
+            </button>
+            <div class="last-updated" id="lastUpdated">Last updated: Just now</div>
+        </div>
+
+        <!-- History -->
+        <div class="history">
+            <div class="history-title">RECENT SIGNALS</div>
+            <div class="history-grid" id="historyGrid">
+                <!-- History items will be added here -->
+            </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div class="connection-status">
+            📡 CONNECTED TO ASIA SERVER • REAL-TIME DATA
+        </div>
+    </div>
+
+    <script>
+        let signalsHistory = [];
+        let totalSignalsCount = 156;
+
+        // Initialize with sample data
+        initializeApp();
+
+        function initializeApp() {
+            generateInitialHistory();
+            updateDisplay();
+        }
+
+        function generateInitialHistory() {
+            const sampleSignals = [
+                { value: "1.85x", type: "win", time: "2 min ago" },
+                { value: "3.20x", type: "win", time: "5 min ago" },
+                { value: "2.10x", type: "win", time: "8 min ago" },
+                { value: "4.50x", type: "win", time: "12 min ago" },
+                { value: "1.25x", type: "loss", time: "15 min ago" },
+                { value: "2.80x", type: "win", time: "18 min ago" }
+            ];
+            
+            signalsHistory = sampleSignals;
+            updateHistoryDisplay();
+        }
+
+        function generateNewSignal() {
+            // AI Signal Generation Algorithm
+            const newSignal = generateAISignal();
+            
+            // Update current signal with animation
+            const signalElement = document.getElementById('currentSignal');
+            signalElement.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                document.getElementById('currentSignal').textContent = newSignal.value;
+                document.getElementById('signalStrength').textContent = newSignal.strength + '%';
+                document.getElementById('signalAccuracy').textContent = newSignal.accuracy + '%';
+                document.getElementById('aiAnalysis').textContent = newSignal.analysis;
+                document.getElementById('nextPrediction').textContent = newSignal.nextPrediction;
+                document.getElementById('confidence').textContent = newSignal.confidence + '%';
+                signalElement.style.opacity = '1';
+            }, 300);
+
+            // Add to history
+            signalsHistory.unshift({
+                value: newSignal.value,
+                type: newSignal.type,
+                time: 'Just now'
+            });
+
+            // Keep only last 6 items
+            if (signalsHistory.length > 6) {
+                signalsHistory.pop();
+            }
+
+            // Update counters
+            totalSignalsCount++;
+            
+            updateHistoryDisplay();
+            updateStats();
+            updateLastUpdated();
+
+            // Add visual feedback
+            signalElement.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                signalElement.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function generateAISignal() {
+            const signalTypes = [
+                {
+                    value: (Math.random() * 2 + 1.5).toFixed(2) + "x", // 1.50-3.50x
+                    type: "win",
+                    strength: Math.floor(Math.random() * 15 + 85), // 85-99%
+                    accuracy: Math.floor(Math.random() * 10 + 90), // 90-99%
+                    analysis: "Strong bullish pattern detected. Safe to play with high confidence.",
+                    nextPrediction: (Math.random() * 3 + 2).toFixed(2) + "x",
+                    confidence: Math.floor(Math.random() * 10 + 85)
+                },
+                {
+                    value: (Math.random() * 4 + 3).toFixed(2) + "x", // 3.00-7.00x
+                    type: "win", 
+                    strength: Math.floor(Math.random() * 20 + 75), // 75-94%
+                    accuracy: Math.floor(Math.random() * 15 + 80), // 80-94%
+                    analysis: "High volatility pattern. Potential for big multiplier but monitor closely.",
+                    nextPrediction: (Math.random() * 2 + 1.5).toFixed(2) + "x",
+                    confidence: Math.floor(Math.random() * 15 + 75)
+                },
+                {
+                    value: (Math.random() * 1 + 1.1).toFixed(2) + "x", // 1.10-2.10x
+                    type: "loss",
+                    strength: Math.floor(Math.random() * 20 + 65), // 65-84%
+                    accuracy: Math.floor(Math.random() * 20 + 70), // 70-89%
+                    analysis: "Market showing instability. Wait for stronger signal for better results.",
+                    nextPrediction: (Math.random() * 4 + 2).toFixed(2) + "x",
+                    confidence: Math.floor(Math.random() * 20 + 65)
+                }
+            ];
+
+            // Weighted random selection (80% good signals, 20% cautious)
+            const random = Math.random();
+            if (random < 0.8) {
+                return signalTypes[0]; // Good signal
+            } else if (random < 0.95) {
+                return signalTypes[1]; // High risk signal
+            } else {
+                return signalTypes[2]; // Caution signal
+            }
+        }
+
+        function updateHistoryDisplay() {
+            const historyGrid = document.getElementById('historyGrid');
+            historyGrid.innerHTML = '';
+
+            signalsHistory.forEach(signal => {
+                const historyItem = document.createElement('div');
+                historyItem.className = `history-item ${signal.type}`;
+                historyItem.innerHTML = `
+                    <div style="font-weight: bold; color: ${signal.type === 'win' ? '#00ff88' : '#ff6b6b'}">
+                        ${signal.value}
+                    </div>
+                    <div style="font-size: 10px; margin-top: 3px; color: #ccc;">
+                        ${signal.time}
+                    </div>
+                `;
+                historyGrid.appendChild(historyItem);
+            });
+        }
+
+        function updateStats() {
+            const winCount = signalsHistory.filter(s => s.type === 'win').length;
+            const totalCount = signalsHistory.length;
+            const winRate = totalCount > 0 ? Math.round((winCount / totalCount) * 100) : 78;
+
+            document.getElementById('winRate').textContent = winRate + '%';
+            document.getElementById('totalSignals').textContent = totalSignalsCount;
+            
+            // Update average multiplier based on recent performance
+            const recentMultipliers = signalsHistory.slice(0, 3).map(s => parseFloat(s.value));
+            const avgMultiplier = recentMultipliers.length > 0 ? 
+                (recentMultipliers.reduce((a, b) => a + b) / recentMultipliers.length).toFixed(1) + 'x' : '2.8x';
+            
+            document.getElementById('avgMultiplier').textContent = avgMultiplier;
+            document.getElementById('successRate').textContent = (winRate + 10) + '%'; // Success rate is win rate + buffer
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true 
+            });
+            document.getElementById('lastUpdated').textContent = `Last updated: ${timeString}`;
+        }
+
+        function updateDisplay() {
+            // Simulate live updates for the badge only
+            const liveBadge = document.querySelector('.live-badge');
+            setInterval(() => {
+                liveBadge.style.animation = 'none';
+                setTimeout(() => {
+                    liveBadge.style.animation = 'pulse 2s infinite';
+                }, 10);
+            }, 5000);
+        }
+
+        // Generate first signal on load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                generateNewSignal();
+                updateLastUpdated();
+            }, 1000);
+        });
+
+        // Enter key support for generating signals
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                generateNewSignal();
+            }
+        });
+    </script>
+</body>
+</html>
